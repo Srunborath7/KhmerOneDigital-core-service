@@ -1,0 +1,65 @@
+from datetime import datetime, timezone
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.enum import EmployeeStatus
+from app.domain.employee.model import Employee
+from app.repositories.base.base_repository import BaseRepository
+
+
+class EmployeeRepository(BaseRepository[Employee]):
+    """Repository for Employee persistence."""
+
+    def __init__(self, db: AsyncSession) -> None:
+        super().__init__(Employee, db)
+
+    async def get_active_by_id(self, employee_id: UUID) -> Employee | None:
+        stmt = select(Employee).where(Employee.id == employee_id, Employee.deleted_at.is_(None))
+        result = await self.db.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def get_by_code(self, employee_code: str) -> Employee | None:
+        stmt = select(Employee).where(Employee.employee_code == employee_code, Employee.deleted_at.is_(None))
+        result = await self.db.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def get_by_email(self, email: str) -> Employee | None:
+        stmt = select(Employee).where(Employee.email == email.strip().lower(), Employee.deleted_at.is_(None))
+        result = await self.db.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def get_by_phone(self, phone_number: str) -> Employee | None:
+        stmt = select(Employee).where(Employee.phone_number == phone_number, Employee.deleted_at.is_(None))
+        result = await self.db.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def get_by_auth_account_id(self, auth_account_id: UUID) -> Employee | None:
+        stmt = select(Employee).where(Employee.auth_account_id == auth_account_id, Employee.deleted_at.is_(None))
+        result = await self.db.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def list_active(
+        self,
+        skip: int = 0,
+        limit: int = 100,
+        department_id: UUID | None = None,
+        department: str | None = None,
+        status: EmployeeStatus | None = None,
+    ) -> list[Employee]:
+        stmt = select(Employee).where(Employee.deleted_at.is_(None))
+        if department_id is not None:
+            stmt = stmt.where(Employee.department_id == department_id)
+        if department:
+            stmt = stmt.where(Employee.department == department)
+        if status is not None:
+            stmt = stmt.where(Employee.status == status)
+        stmt = stmt.order_by(Employee.created_at.desc()).offset(skip).limit(limit)
+        result = await self.db.execute(stmt)
+        return list(result.scalars().all())
+
+    async def soft_delete(self, employee: Employee) -> None:
+        employee.deleted_at = datetime.now(timezone.utc)
+        employee.is_active = False
+        await self.db.commit()
