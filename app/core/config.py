@@ -10,6 +10,7 @@ class Settings(BaseSettings):
 
     APP_NAME: str = "KhmerOneDigital Core Service"
     DATABASE_URL: str
+    AUTH_SERVICE_URL: str = "http://127.0.0.1:8000"
 
     JWT_SECRET_KEY: str = "change-me-in-production-use-a-long-random-secret"
     JWT_ALGORITHM: str = "HS256"

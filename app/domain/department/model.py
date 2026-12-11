@@ -27,5 +27,6 @@ class Department(Base):
         nullable=False,
     )
     deleted_at = Column(DateTime(timezone=True), nullable=True)
-
+    create_by = Column(UUID(as_uuid=True), nullable=True, index=True)
+    company_code = Column(String(64), nullable=True, index=True)
     employees = relationship("Employee", back_populates="department_obj")

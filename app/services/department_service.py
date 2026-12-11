@@ -25,16 +25,29 @@ class DepartmentService(BaseService[Department, DepartmentRepository]):
         skip: int = 0,
         limit: int = 100,
         is_active: bool | None = None,
+        company_code: str | None = None,
     ) -> list[Department]:
-        return await self.repo.list_active(skip=skip, limit=limit, is_active=is_active)
+        return await self.repo.list_active(
+            skip=skip,
+            limit=limit,
+            is_active=is_active,
+            company_code=company_code,
+        )
 
-    async def create_department(self, payload: DepartmentCreateRequest) -> Department:
+    async def create_department(
+        self,
+        payload: DepartmentCreateRequest,
+        create_by: UUID,
+        company_code: str | None = None,
+    ) -> Department:
         if await self.repo.get_by_name(payload.name) is not None:
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Department name already exists.")
 
         code = await self.repo.get_next_sequence_code()
         data = payload.model_dump()
         data["code"] = code
+        data["create_by"] = create_by
+        data["company_code"] = company_code
         department = Department(**data)
         return await self.repo.create(department)
 
