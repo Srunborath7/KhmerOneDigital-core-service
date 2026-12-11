@@ -7,10 +7,9 @@ from app.core.enum import EmployeeStatus, EmploymentType, Gender
 
 
 class EmployeeCreateRequest(BaseModel):
-    """Payload for creating an employee record."""
+    """Payload for creating an employee record (employee_code is auto-generated)."""
 
     auth_account_id: UUID | None = None
-    employee_code: str = Field(min_length=2, max_length=32, pattern=r"^[a-zA-Z0-9_-]+$")
     first_name: str = Field(min_length=1, max_length=100)
     last_name: str = Field(min_length=1, max_length=100)
     email: EmailStr
@@ -19,7 +18,6 @@ class EmployeeCreateRequest(BaseModel):
     date_of_birth: date | None = None
     hire_date: date
     department_id: UUID | None = None
-    department: str | None = Field(default=None, max_length=100)
     position: str | None = Field(default=None, max_length=100)
     employment_type: EmploymentType = EmploymentType.FULL_TIME
     status: EmployeeStatus = EmployeeStatus.ACTIVE
@@ -30,7 +28,6 @@ class EmployeeUpdateRequest(BaseModel):
     """Partial update payload for an employee record."""
 
     auth_account_id: UUID | None = None
-    employee_code: str | None = Field(default=None, min_length=2, max_length=32, pattern=r"^[a-zA-Z0-9_-]+$")
     first_name: str | None = Field(default=None, min_length=1, max_length=100)
     last_name: str | None = Field(default=None, min_length=1, max_length=100)
     email: EmailStr | None = None
@@ -39,7 +36,6 @@ class EmployeeUpdateRequest(BaseModel):
     date_of_birth: date | None = None
     hire_date: date | None = None
     department_id: UUID | None = None
-    department: str | None = Field(default=None, max_length=100)
     position: str | None = Field(default=None, max_length=100)
     employment_type: EmploymentType | None = None
     status: EmployeeStatus | None = None
@@ -63,7 +59,6 @@ class EmployeeResponse(BaseModel):
     date_of_birth: date | None
     hire_date: date
     department_id: UUID | None
-    department: str | None
     position: str | None
     employment_type: EmploymentType
     status: EmployeeStatus

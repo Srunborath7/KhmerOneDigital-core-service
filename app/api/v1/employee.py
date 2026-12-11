@@ -32,7 +32,6 @@ async def list_employees(
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=100, ge=1, le=500),
     department_id: UUID | None = Query(default=None),
-    department: str | None = Query(default=None),
     status_filter: EmployeeStatus | None = Query(default=None, alias="status"),
     _: TokenPayload = Depends(get_current_token),
     service: EmployeeService = Depends(get_employee_service),
@@ -41,7 +40,6 @@ async def list_employees(
         skip=skip,
         limit=limit,
         department_id=department_id,
-        department=department,
         status=status_filter,
     )
 

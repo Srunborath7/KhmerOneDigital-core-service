@@ -27,7 +27,6 @@ class Employee(Base):
     hire_date = Column(Date, nullable=False)
 
     department_id = Column(UUID(as_uuid=True), ForeignKey("departments.id", ondelete="SET NULL"), nullable=True, index=True)
-    department = Column(String(100), nullable=True, index=True)
     position = Column(String(100), nullable=True)
     employment_type = Column(
         Enum(EmploymentType, name="employment_type", native_enum=False, length=32),

@@ -46,3 +46,19 @@ class DepartmentRepository(BaseRepository[Department]):
         department.deleted_at = datetime.now(timezone.utc)
         department.is_active = False
         await self.db.commit()
+
+    async def get_next_sequence_code(self, prefix: str = "DEPT-") -> str:
+        stmt = (
+            select(Department.code)
+            .where(Department.code.like(f"{prefix}%"))
+            .order_by(Department.code.desc())
+            .limit(1)
+        )
+        result = await self.db.execute(stmt)
+        last_code = result.scalar_one_or_none()
+        if not last_code:
+            return f"{prefix}0001"
+
+        suffix = last_code[len(prefix) :]
+        next_num = int(suffix) + 1 if suffix.isdigit() else 1
+        return f"{prefix}{next_num:04d}"

@@ -45,14 +45,11 @@ class EmployeeRepository(BaseRepository[Employee]):
         skip: int = 0,
         limit: int = 100,
         department_id: UUID | None = None,
-        department: str | None = None,
         status: EmployeeStatus | None = None,
     ) -> list[Employee]:
         stmt = select(Employee).where(Employee.deleted_at.is_(None))
         if department_id is not None:
             stmt = stmt.where(Employee.department_id == department_id)
-        if department:
-            stmt = stmt.where(Employee.department == department)
         if status is not None:
             stmt = stmt.where(Employee.status == status)
         stmt = stmt.order_by(Employee.created_at.desc()).offset(skip).limit(limit)
@@ -63,3 +60,19 @@ class EmployeeRepository(BaseRepository[Employee]):
         employee.deleted_at = datetime.now(timezone.utc)
         employee.is_active = False
         await self.db.commit()
+
+    async def get_next_sequence_code(self, prefix: str = "EMP-") -> str:
+        stmt = (
+            select(Employee.employee_code)
+            .where(Employee.employee_code.like(f"{prefix}%"))
+            .order_by(Employee.employee_code.desc())
+            .limit(1)
+        )
+        result = await self.db.execute(stmt)
+        last_code = result.scalar_one_or_none()
+        if not last_code:
+            return f"{prefix}0001"
+
+        suffix = last_code[len(prefix) :]
+        next_num = int(suffix) + 1 if suffix.isdigit() else 1
+        return f"{prefix}{next_num:04d}"
