@@ -1,7 +1,6 @@
 from uuid import UUID
 
-from fastapi import HTTPException, status
-
+from app.core.exception import ConflictException, NotFoundException
 from app.domain.department.model import Department
 from app.domain.department.schema import DepartmentCreateRequest, DepartmentUpdateRequest
 from app.repositories.department_repository import DepartmentRepository
@@ -17,7 +16,7 @@ class DepartmentService(BaseService[Department, DepartmentRepository]):
     async def get_department(self, department_id: UUID) -> Department:
         department = await self.repo.get_active_by_id(department_id)
         if department is None:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Department not found.")
+            raise NotFoundException("Department not found.")
         return department
 
     async def list_departments(
@@ -41,7 +40,7 @@ class DepartmentService(BaseService[Department, DepartmentRepository]):
         company_code: str | None = None,
     ) -> Department:
         if await self.repo.get_by_name(payload.name) is not None:
-            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Department name already exists.")
+            raise ConflictException("Department name already exists.")
 
         code = await self.repo.get_next_sequence_code()
         data = payload.model_dump()
@@ -57,7 +56,7 @@ class DepartmentService(BaseService[Department, DepartmentRepository]):
 
         if "name" in data and data["name"] != department.name:
             if await self.repo.get_by_name(data["name"]) is not None:
-                raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Department name already exists.")
+                raise ConflictException("Department name already exists.")
 
         return await self.repo.update(department, data)
 

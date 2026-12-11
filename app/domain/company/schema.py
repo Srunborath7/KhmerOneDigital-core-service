@@ -6,12 +6,11 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class CompanyCreateRequest(BaseModel):
-    """Payload for creating a company profile."""
+    """Payload for creating a company profile (code is auto-generated)."""
 
-    code: str = Field(min_length=2, max_length=32)
     name: str = Field(min_length=2, max_length=100)
     legal_name: str = Field(min_length=2, max_length=100)
-    business_type: str = Field(min_length=2, max_length=20)
+    business_type: str = Field(min_length=2, max_length=50)
     industry: str = Field(min_length=2, max_length=50)
     registration_no: str | None = Field(default=None, max_length=20)
     tax_id: str | None = Field(default=None, max_length=20)
@@ -30,10 +29,9 @@ class CompanyCreateRequest(BaseModel):
 class CompanyUpdateRequest(BaseModel):
     """Partial update payload for a company profile."""
 
-    code: str | None = Field(default=None, min_length=2, max_length=32)
     name: str | None = Field(default=None, min_length=2, max_length=100)
     legal_name: str | None = Field(default=None, min_length=2, max_length=100)
-    business_type: str | None = Field(default=None, min_length=2, max_length=20)
+    business_type: str | None = Field(default=None, min_length=2, max_length=50)
     industry: str | None = Field(default=None, min_length=2, max_length=50)
     registration_no: str | None = Field(default=None, max_length=20)
     tax_id: str | None = Field(default=None, max_length=20)

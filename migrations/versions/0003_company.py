@@ -29,7 +29,7 @@ def upgrade() -> None:
         sa.Column("code", sa.String(length=32), nullable=False),
         sa.Column("name", sa.String(length=100), nullable=False),
         sa.Column("legal_name", sa.String(length=100), nullable=False),
-        sa.Column("business_type", sa.String(length=20), nullable=False),
+        sa.Column("business_type", sa.String(length=50), nullable=False),
         sa.Column("industry", sa.String(length=50), nullable=False),
         sa.Column("registration_no", sa.String(length=20), nullable=True),
         sa.Column("tax_id", sa.String(length=20), nullable=True),

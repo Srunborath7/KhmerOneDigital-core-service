@@ -15,7 +15,7 @@ class Company(Base):
     code = Column(String(32), nullable=False, unique=True, index=True)
     name = Column(String(100), nullable=False, index=True)
     legal_name = Column(String(100), nullable=False, unique=True, index=True)
-    business_type = Column(String(20), nullable=False)
+    business_type = Column(String(50), nullable=False)
     industry = Column(String(50), nullable=False)
     registration_no = Column(String(20), nullable=True, unique=True)
     tax_id = Column(String(20), nullable=True, unique=True)
