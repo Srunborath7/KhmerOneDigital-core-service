@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI
 
 import app.domain  # noqa: F401
-from app.api.v1 import department, employee
+from app.api.v1 import router as v1_router
 from app.core.config import settings
 from app.core.database import close_db, init_db
 from app.core.security import TokenPayload, get_current_token
@@ -28,8 +28,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title=settings.APP_NAME, lifespan=lifespan)
 
-app.include_router(department.router)
-app.include_router(employee.router)
+app.include_router(v1_router)
 
 
 @app.get("/health")
