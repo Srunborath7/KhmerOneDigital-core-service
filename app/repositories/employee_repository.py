@@ -46,12 +46,15 @@ class EmployeeRepository(BaseRepository[Employee]):
         limit: int = 100,
         department_id: UUID | None = None,
         status: EmployeeStatus | None = None,
+        company_code: str | None = None,
     ) -> list[Employee]:
         stmt = select(Employee).where(Employee.deleted_at.is_(None))
         if department_id is not None:
             stmt = stmt.where(Employee.department_id == department_id)
         if status is not None:
             stmt = stmt.where(Employee.status == status)
+        if company_code is not None:
+            stmt = stmt.where(Employee.company_code == company_code)
         stmt = stmt.order_by(Employee.created_at.desc()).offset(skip).limit(limit)
         result = await self.db.execute(stmt)
         return list(result.scalars().all())

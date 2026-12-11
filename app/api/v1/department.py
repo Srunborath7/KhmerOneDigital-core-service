@@ -11,6 +11,7 @@ from app.domain.department.schema import (
     DepartmentResponse,
     DepartmentUpdateRequest,
 )
+from app.modules.organization import get_company_code
 from app.repositories.department_repository import DepartmentRepository
 from app.services.department_service import DepartmentService
 
@@ -24,10 +25,14 @@ def get_department_service(db: AsyncSession = Depends(get_db)) -> DepartmentServ
 @router.post("", response_model=DepartmentResponse, status_code=status.HTTP_201_CREATED)
 async def create_department(
     payload: DepartmentCreateRequest,
-    _: TokenPayload = Depends(require_roles(AccountRole.ADMIN, AccountRole.SUPER_ADMIN)),
+    token: TokenPayload = Depends(require_roles(AccountRole.ADMIN, AccountRole.SUPER_ADMIN)),
     service: DepartmentService = Depends(get_department_service),
 ) -> DepartmentResponse:
-    return await service.create_department(payload)
+    return await service.create_department(
+        payload,
+        create_by=token.sub,
+        company_code=token.company_code,
+    )
 
 
 @router.get("", response_model=list[DepartmentResponse])
@@ -35,10 +40,15 @@ async def list_departments(
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=100, ge=1, le=500),
     is_active: bool | None = Query(default=None),
-    _: TokenPayload = Depends(get_current_token),
+    company_code: str | None = Depends(get_company_code),
     service: DepartmentService = Depends(get_department_service),
 ) -> list[DepartmentResponse]:
-    return await service.list_departments(skip=skip, limit=limit, is_active=is_active)
+    return await service.list_departments(
+        skip=skip,
+        limit=limit,
+        is_active=is_active,
+        company_code=company_code,
+    )
 
 
 @router.get("/{department_id}", response_model=DepartmentResponse)

@@ -31,12 +31,16 @@ def upgrade() -> None:
         sa.Column("description", sa.String(length=255), nullable=True),
         sa.Column("manager_id", postgresql.UUID(as_uuid=True), nullable=True),
         sa.Column("is_active", sa.Boolean(), server_default=sa.text("true"), nullable=False),
+        sa.Column("create_by", postgresql.UUID(as_uuid=True), nullable=True),
+        sa.Column("company_code", sa.String(length=64), nullable=True),
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
         sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
         sa.Column("deleted_at", sa.DateTime(timezone=True), nullable=True),
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index("ix_departments_code", "departments", ["code"], unique=True)
+    op.create_index("ix_departments_company_code", "departments", ["company_code"], unique=False)
+    op.create_index("ix_departments_create_by", "departments", ["create_by"], unique=False)
     op.create_index("ix_departments_manager_id", "departments", ["manager_id"], unique=False)
     op.create_index("ix_departments_name", "departments", ["name"], unique=True)
 
@@ -59,5 +63,7 @@ def downgrade() -> None:
 
     op.drop_index("ix_departments_name", table_name="departments")
     op.drop_index("ix_departments_manager_id", table_name="departments")
+    op.drop_index("ix_departments_create_by", table_name="departments")
+    op.drop_index("ix_departments_company_code", table_name="departments")
     op.drop_index("ix_departments_code", table_name="departments")
     op.drop_table("departments")

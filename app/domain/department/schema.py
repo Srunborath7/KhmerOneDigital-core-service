@@ -32,6 +32,8 @@ class DepartmentResponse(BaseModel):
     name: str
     description: str | None
     manager_id: UUID | None
+    create_by: UUID | None = None
+    company_code: str | None = None
     is_active: bool
     created_at: datetime
     updated_at: datetime

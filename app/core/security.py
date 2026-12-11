@@ -16,6 +16,7 @@ class TokenPayload(BaseModel):
 
     sub: UUID
     role: AccountRole
+    company_code: str | None = None
     type: TokenType
     exp: int
     iat: int

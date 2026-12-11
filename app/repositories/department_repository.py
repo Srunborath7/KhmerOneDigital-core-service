@@ -34,10 +34,13 @@ class DepartmentRepository(BaseRepository[Department]):
         skip: int = 0,
         limit: int = 100,
         is_active: bool | None = None,
+        company_code: str | None = None,
     ) -> list[Department]:
         stmt = select(Department).where(Department.deleted_at.is_(None))
         if is_active is not None:
             stmt = stmt.where(Department.is_active.is_(is_active))
+        if company_code is not None:
+            stmt = stmt.where(Department.company_code == company_code)
         stmt = stmt.order_by(Department.name.asc()).offset(skip).limit(limit)
         result = await self.db.execute(stmt)
         return list(result.scalars().all())

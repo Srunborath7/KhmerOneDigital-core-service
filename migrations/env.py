@@ -15,6 +15,7 @@ if config.config_file_name is not None:
 
 from app.core.config import settings
 from app.core.database import Base
+import app.domain.company.model  # noqa: F401, E402
 import app.domain.department.model  # noqa: F401, E402
 import app.domain.employee.model  # noqa: F401, E402
 

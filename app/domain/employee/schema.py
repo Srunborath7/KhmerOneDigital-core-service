@@ -63,6 +63,8 @@ class EmployeeResponse(BaseModel):
     employment_type: EmploymentType
     status: EmployeeStatus
     address: str | None
+    create_by: UUID | None = None
+    company_code: str | None = None
     is_active: bool
     created_at: datetime
     updated_at: datetime

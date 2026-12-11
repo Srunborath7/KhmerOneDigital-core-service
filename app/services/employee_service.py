@@ -35,15 +35,22 @@ class EmployeeService(BaseService[Employee, EmployeeRepository]):
         limit: int = 100,
         department_id: UUID | None = None,
         status: EmployeeStatus | None = None,
+        company_code: str | None = None,
     ) -> list[Employee]:
         return await self.repo.list_active(
             skip=skip,
             limit=limit,
             department_id=department_id,
             status=status,
+            company_code=company_code,
         )
 
-    async def create_employee(self, payload: EmployeeCreateRequest) -> Employee:
+    async def create_employee(
+        self,
+        payload: EmployeeCreateRequest,
+        create_by: UUID,
+        company_code: str | None = None,
+    ) -> Employee:
         normalized_email = payload.email.strip().lower()
         if await self.repo.get_by_email(normalized_email) is not None:
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email is already registered.")
@@ -61,6 +68,8 @@ class EmployeeService(BaseService[Employee, EmployeeRepository]):
         data = payload.model_dump()
         data["email"] = normalized_email
         data["employee_code"] = await self.repo.get_next_sequence_code()
+        data["create_by"] = create_by
+        data["company_code"] = company_code
         employee = Employee(**data)
         return await self.repo.create(employee)
 
