@@ -5,9 +5,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class DepartmentCreateRequest(BaseModel):
-    """Payload for creating a department."""
+    """Payload for creating a department (code is auto-generated)."""
 
-    code: str = Field(min_length=2, max_length=32, pattern=r"^[a-zA-Z0-9_-]+$")
     name: str = Field(min_length=2, max_length=100)
     description: str | None = Field(default=None, max_length=255)
     manager_id: UUID | None = None
@@ -17,7 +16,6 @@ class DepartmentCreateRequest(BaseModel):
 class DepartmentUpdateRequest(BaseModel):
     """Partial update payload for a department."""
 
-    code: str | None = Field(default=None, min_length=2, max_length=32, pattern=r"^[a-zA-Z0-9_-]+$")
     name: str | None = Field(default=None, min_length=2, max_length=100)
     description: str | None = Field(default=None, max_length=255)
     manager_id: UUID | None = None

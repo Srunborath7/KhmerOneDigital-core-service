@@ -35,7 +35,6 @@ def upgrade() -> None:
         sa.Column("gender", sa.String(length=16), nullable=True),
         sa.Column("date_of_birth", sa.Date(), nullable=True),
         sa.Column("hire_date", sa.Date(), nullable=False),
-        sa.Column("department", sa.String(length=100), nullable=True),
         sa.Column("position", sa.String(length=100), nullable=True),
         sa.Column("employment_type", sa.String(length=32), server_default=sa.text("'full_time'"), nullable=False),
         sa.Column("status", sa.String(length=32), server_default=sa.text("'active'"), nullable=False),
@@ -47,7 +46,6 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index("ix_employees_auth_account_id", "employees", ["auth_account_id"], unique=True)
-    op.create_index("ix_employees_department", "employees", ["department"], unique=False)
     op.create_index("ix_employees_email", "employees", ["email"], unique=True)
     op.create_index("ix_employees_employee_code", "employees", ["employee_code"], unique=True)
     op.create_index("ix_employees_phone_number", "employees", ["phone_number"], unique=True)
@@ -59,6 +57,5 @@ def downgrade() -> None:
     op.drop_index("ix_employees_phone_number", table_name="employees")
     op.drop_index("ix_employees_employee_code", table_name="employees")
     op.drop_index("ix_employees_email", table_name="employees")
-    op.drop_index("ix_employees_department", table_name="employees")
     op.drop_index("ix_employees_auth_account_id", table_name="employees")
     op.drop_table("employees")

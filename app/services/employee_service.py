@@ -34,21 +34,17 @@ class EmployeeService(BaseService[Employee, EmployeeRepository]):
         skip: int = 0,
         limit: int = 100,
         department_id: UUID | None = None,
-        department: str | None = None,
         status: EmployeeStatus | None = None,
     ) -> list[Employee]:
         return await self.repo.list_active(
             skip=skip,
             limit=limit,
             department_id=department_id,
-            department=department,
             status=status,
         )
 
     async def create_employee(self, payload: EmployeeCreateRequest) -> Employee:
         normalized_email = payload.email.strip().lower()
-        if await self.repo.get_by_code(payload.employee_code) is not None:
-            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Employee code already exists.")
         if await self.repo.get_by_email(normalized_email) is not None:
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email is already registered.")
         if payload.phone_number and await self.repo.get_by_phone(payload.phone_number) is not None:
@@ -64,16 +60,13 @@ class EmployeeService(BaseService[Employee, EmployeeRepository]):
 
         data = payload.model_dump()
         data["email"] = normalized_email
+        data["employee_code"] = await self.repo.get_next_sequence_code()
         employee = Employee(**data)
         return await self.repo.create(employee)
 
     async def update_employee(self, employee_id: UUID, payload: EmployeeUpdateRequest) -> Employee:
         employee = await self.get_employee(employee_id)
         data = payload.model_dump(exclude_unset=True)
-
-        if "employee_code" in data and data["employee_code"] != employee.employee_code:
-            if await self.repo.get_by_code(data["employee_code"]) is not None:
-                raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Employee code already exists.")
 
         if "email" in data and data["email"] is not None:
             data["email"] = data["email"].strip().lower()
