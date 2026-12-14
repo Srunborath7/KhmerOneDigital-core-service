@@ -41,3 +41,13 @@ class Gender(str, enum.Enum):
     MALE = "male"
     FEMALE = "female"
     OTHER = "other"
+
+
+class WarehouseType(str, enum.Enum):
+    """Warehouse classification types."""
+
+    MAIN = "main"
+    BRANCH = "branch"
+    TRANSIT = "transit"
+    COLD_STORAGE = "cold_storage"
+    VIRTUAL = "virtual"

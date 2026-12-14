@@ -19,6 +19,7 @@ import app.domain.branch.model  # noqa: F401, E402
 import app.domain.company.model  # noqa: F401, E402
 import app.domain.department.model  # noqa: F401, E402
 import app.domain.employee.model  # noqa: F401, E402
+import app.domain.warehouse.model  # noqa: F401, E402
 
 db_url = os.environ.get("DATABASE_URL") or settings.DATABASE_URL
 if db_url.startswith("postgres://"):

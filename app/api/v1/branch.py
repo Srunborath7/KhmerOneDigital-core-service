@@ -1,3 +1,4 @@
+from uuid import UUID
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -6,7 +7,7 @@ from app.modules.organization import get_company_code
 from app.core.enum import AccountRole
 from app.core.security import TokenPayload, get_current_token, require_roles
 from app.core.response import ApiResponse, success_response
-from app.domain.branch.schema import BranchResponse, BranchCreateRequest
+from app.domain.branch.schema import BranchResponse, BranchCreateRequest, BranchUpdateRequest
 from app.services.branch_service import BranchService
 from app.repositories.branch_repository import BranchRepository
 
@@ -33,6 +34,16 @@ async def list_branches(
     return success_response(data=companies, message="Branches retrieved successfully.")
 
 
+@router.get("/{branch_id}", response_model=ApiResponse[BranchResponse])
+async def get_branch(
+    branch_id: UUID,
+    _: TokenPayload = Depends(get_current_token),
+    service: BranchService = Depends(get_branch_service)
+) -> ApiResponse[BranchResponse]:
+    branch = await service.get_branch(branch_id)
+    return success_response(data=branch, message="Branch retrieved successfully.")
+
+
 @router.post("", response_model=ApiResponse[BranchResponse], status_code=status.HTTP_201_CREATED)
 async def create_branch(
     payload: BranchCreateRequest,
@@ -45,3 +56,25 @@ async def create_branch(
     company_code=token.company_code,
     )
     return success_response(data=branch, message="Branches created successfully.")
+
+
+@router.patch("/{branch_id}", response_model=ApiResponse[BranchResponse])
+async def update_branch(
+    branch_id: UUID,
+    payload: BranchUpdateRequest,
+    _: TokenPayload = Depends(require_roles(AccountRole.ADMIN, AccountRole.SUPER_ADMIN)),
+    service: BranchService = Depends(get_branch_service),
+) -> ApiResponse[BranchResponse]:
+    branch = await service.update_branch(branch_id, payload)
+    return success_response(data=branch, message="Branch updated successfully.")
+
+
+@router.delete("/{department_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_branch(
+    branch_id: UUID,
+    _: TokenPayload = Depends(require_roles(AccountRole.ADMIN, AccountRole.SUPER_ADMIN)),
+    service: BranchService = Depends(get_branch_service),
+) -> None:
+    await service.delete_branch(branch_id)
+
+    
