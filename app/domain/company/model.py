@@ -32,6 +32,7 @@ class Company(Base):
 
     is_active = Column(Boolean, default=True, server_default=text("true"), nullable=False)
     create_by = Column(UUID(as_uuid=True), nullable=True, index=True)
+    company_code = Column(String(64), nullable=True, index=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(
         DateTime(timezone=True),

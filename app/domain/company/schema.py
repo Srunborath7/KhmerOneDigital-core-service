@@ -67,6 +67,7 @@ class CompanyResponse(BaseModel):
     owner_phone: str | None
     owner_email: EmailStr | None
     create_by: UUID | None = None
+    company_code: str | None = None
     is_active: bool
     created_at: datetime
     updated_at: datetime

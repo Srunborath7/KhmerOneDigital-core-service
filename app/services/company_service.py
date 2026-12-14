@@ -24,21 +24,25 @@ class CompanyService(BaseService[Company, CompanyRepository]):
         skip: int = 0,
         limit: int = 100,
         is_active: bool | None = None,
+        company_code: str | None = None,
     ) -> list[Company]:
         return await self.repo.list_active(
             skip=skip,
             limit=limit,
             is_active=is_active,
+            company_code=company_code,
         )
 
     async def create_company(
         self,
         payload: CompanyCreateRequest,
         create_by: UUID,
+        company_code: str | None = None,
     ) -> Company:
         data = payload.model_dump()
         data["code"] = await self.repo.get_next_sequence_code()
         data["create_by"] = create_by
+        data["company_code"] = company_code
         company = Company(**data)
         return await self.repo.create(company)
 
