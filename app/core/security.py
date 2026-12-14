@@ -17,6 +17,7 @@ class TokenPayload(BaseModel):
     sub: UUID
     role: AccountRole
     company_code: str | None = None
+    permissions: list[str] = []
     type: TokenType
     exp: int
     iat: int
@@ -63,3 +64,19 @@ def require_roles(*allowed_roles: AccountRole):
         return token
 
     return _role_guard
+
+
+def require_permission(permission: str):
+    """Dependency factory restricting access to tokens carrying a specific permission code."""
+
+    def _permission_guard(token: TokenPayload = Depends(get_current_token)) -> TokenPayload:
+        if token.role == AccountRole.SUPER_ADMIN:
+            return token
+        if permission not in token.permissions:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Missing required permission: {permission}",
+            )
+        return token
+
+    return _permission_guard
