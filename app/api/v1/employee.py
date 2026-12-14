@@ -4,9 +4,9 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
-from app.core.enum import AccountRole, EmployeeStatus
+from app.core.enum import EmployeeStatus
 from app.core.response import ApiResponse, success_response
-from app.core.security import TokenPayload, get_current_token, require_roles
+from app.core.security import TokenPayload, get_current_token, require_permission
 from app.domain.employee.schema import EmployeeCreateRequest, EmployeeResponse, EmployeeUpdateRequest
 from app.modules.organization import get_company_code
 from app.repositories.department_repository import DepartmentRepository
@@ -23,7 +23,7 @@ def get_employee_service(db: AsyncSession = Depends(get_db)) -> EmployeeService:
 @router.post("", response_model=ApiResponse[EmployeeResponse], status_code=status.HTTP_201_CREATED)
 async def create_employee(
     payload: EmployeeCreateRequest,
-    token: TokenPayload = Depends(require_roles(AccountRole.ADMIN, AccountRole.SUPER_ADMIN)),
+    token: TokenPayload = Depends(require_permission("employee.create")),
     service: EmployeeService = Depends(get_employee_service),
 ) -> ApiResponse[EmployeeResponse]:
     employee = await service.create_employee(
@@ -34,7 +34,7 @@ async def create_employee(
     return success_response(data=employee, message="Employee created successfully.")
 
 
-@router.get("", response_model=ApiResponse[list[EmployeeResponse]])
+@router.get("", response_model=ApiResponse[list[EmployeeResponse]], dependencies=[Depends(require_permission("employee.read"))])
 async def list_employees(
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=100, ge=1, le=500),
@@ -62,31 +62,28 @@ async def get_my_employee_profile(
     return success_response(data=employee, message="Employee profile retrieved successfully.")
 
 
-@router.get("/{employee_id}", response_model=ApiResponse[EmployeeResponse])
+@router.get("/{employee_id}", response_model=ApiResponse[EmployeeResponse], dependencies=[Depends(require_permission("employee.read"))])
 async def get_employee(
     employee_id: UUID,
-    _: TokenPayload = Depends(get_current_token),
     service: EmployeeService = Depends(get_employee_service),
 ) -> ApiResponse[EmployeeResponse]:
     employee = await service.get_employee(employee_id)
     return success_response(data=employee, message="Employee retrieved successfully.")
 
 
-@router.patch("/{employee_id}", response_model=ApiResponse[EmployeeResponse])
+@router.patch("/{employee_id}", response_model=ApiResponse[EmployeeResponse], dependencies=[Depends(require_permission("employee.update"))])
 async def update_employee(
     employee_id: UUID,
     payload: EmployeeUpdateRequest,
-    _: TokenPayload = Depends(require_roles(AccountRole.ADMIN, AccountRole.SUPER_ADMIN)),
     service: EmployeeService = Depends(get_employee_service),
 ) -> ApiResponse[EmployeeResponse]:
     employee = await service.update_employee(employee_id, payload)
     return success_response(data=employee, message="Employee updated successfully.")
 
 
-@router.delete("/{employee_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{employee_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_permission("employee.delete"))])
 async def delete_employee(
     employee_id: UUID,
-    _: TokenPayload = Depends(require_roles(AccountRole.ADMIN, AccountRole.SUPER_ADMIN)),
     service: EmployeeService = Depends(get_employee_service),
 ) -> None:
     await service.delete_employee(employee_id)
