@@ -41,6 +41,7 @@ def upgrade() -> None:
         sa.Column("owner_email", sa.String(length=191), nullable=True),
         sa.Column("is_active", sa.Boolean(), server_default=sa.text("true"), nullable=False),
         sa.Column("create_by", postgresql.UUID(as_uuid=True), nullable=True),
+        sa.Column("company_code", sa.String(length=64), nullable=True),
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
         sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
         sa.Column("deleted_at", sa.DateTime(timezone=True), nullable=True),
@@ -50,6 +51,7 @@ def upgrade() -> None:
         sa.UniqueConstraint("phone", name="uq_company_profile_phone"),
     )
     op.create_index("ix_company_profile_code", "company_profile", ["code"], unique=True)
+    op.create_index("ix_company_profile_company_code", "company_profile", ["company_code"], unique=False)
     op.create_index("ix_company_profile_create_by", "company_profile", ["create_by"], unique=False)
     op.create_index("ix_company_profile_email", "company_profile", ["email"], unique=True)
     op.create_index("ix_company_profile_legal_name", "company_profile", ["legal_name"], unique=True)
@@ -61,5 +63,6 @@ def downgrade() -> None:
     op.drop_index("ix_company_profile_legal_name", table_name="company_profile")
     op.drop_index("ix_company_profile_email", table_name="company_profile")
     op.drop_index("ix_company_profile_create_by", table_name="company_profile")
+    op.drop_index("ix_company_profile_company_code", table_name="company_profile")
     op.drop_index("ix_company_profile_code", table_name="company_profile")
     op.drop_table("company_profile")
