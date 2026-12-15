@@ -13,8 +13,18 @@ class CompanyService(BaseService[Company, CompanyRepository]):
     def __init__(self, repo: CompanyRepository) -> None:
         super().__init__(repo, entity_name="Company")
 
-    async def get_company(self, company_id: UUID) -> Company:
-        company = await self.repo.get_active_by_id(company_id)
+    async def get_company(self, company_id: UUID | str) -> Company:
+        company: Company | None = None
+        if isinstance(company_id, UUID):
+            company = await self.repo.get_active_by_id(company_id)
+        else:
+            try:
+                parsed_uuid = UUID(company_id)
+                company = await self.repo.get_active_by_id(parsed_uuid)
+            except ValueError:
+                company = await self.repo.get_active_by_company_code(company_id)
+                if company is None:
+                    company = await self.repo.get_by_code(company_id)
         if company is None:
             raise NotFoundException("Company not found.")
         return company

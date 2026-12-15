@@ -19,6 +19,14 @@ class Settings(BaseSettings):
     MAX_FAILED_LOGIN_ATTEMPTS: int = 5
     ACCOUNT_LOCK_MINUTES: int = 15
 
+    ALLOWED_ORIGINS: list[str] = [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:3002",
+        "http://127.0.0.1:3002",
+    ]
+    ALLOWED_ORIGIN_REGEX: str | None = None
+
     model_config = SettingsConfigDict(
         env_file=(BASE_DIR.parent / ".env", BASE_DIR / ".env"),
         env_file_encoding="utf-8",

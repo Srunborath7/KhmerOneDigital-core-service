@@ -55,7 +55,7 @@ async def list_companies(
 
 @router.get("/{company_id}", response_model=ApiResponse[CompanyResponse], dependencies=[Depends(require_permission("company.read"))])
 async def get_company(
-    company_id: UUID,
+    company_id: str,
     service: CompanyService = Depends(get_company_service),
 ) -> ApiResponse[CompanyResponse]:
     company = await service.get_company(company_id)
