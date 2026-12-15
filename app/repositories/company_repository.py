@@ -19,6 +19,14 @@ class CompanyRepository(BaseRepository[Company]):
         result = await self.db.execute(stmt)
         return result.scalar_one_or_none()
 
+    async def get_active_by_company_code(self, company_code: str) -> Company | None:
+        stmt = select(Company).where(
+            Company.company_code == company_code,
+            Company.deleted_at.is_(None),
+        )
+        result = await self.db.execute(stmt)
+        return result.scalar_one_or_none()
+
     async def get_by_code(self, code: str) -> Company | None:
         stmt = select(Company).where(Company.code == code, Company.deleted_at.is_(None))
         result = await self.db.execute(stmt)
