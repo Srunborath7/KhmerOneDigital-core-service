@@ -11,13 +11,18 @@ from app.domain.employee.schema import EmployeeCreateRequest, EmployeeResponse, 
 from app.modules.organization import get_company_code
 from app.repositories.department_repository import DepartmentRepository
 from app.repositories.employee_repository import EmployeeRepository
+from app.repositories.position_repository import PositionRepository
 from app.services.employee_service import EmployeeService
 
 router = APIRouter(prefix="/employees", tags=["employees"])
 
 
 def get_employee_service(db: AsyncSession = Depends(get_db)) -> EmployeeService:
-    return EmployeeService(EmployeeRepository(db), DepartmentRepository(db))
+    return EmployeeService(
+        EmployeeRepository(db),
+        DepartmentRepository(db),
+        PositionRepository(db),
+    )
 
 
 @router.post("", response_model=ApiResponse[EmployeeResponse], status_code=status.HTTP_201_CREATED)

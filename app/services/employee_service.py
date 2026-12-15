@@ -6,15 +6,22 @@ from app.domain.employee.model import Employee
 from app.domain.employee.schema import EmployeeCreateRequest, EmployeeUpdateRequest
 from app.repositories.department_repository import DepartmentRepository
 from app.repositories.employee_repository import EmployeeRepository
+from app.repositories.position_repository import PositionRepository
 from app.services.base.base_service import BaseService
 
 
 class EmployeeService(BaseService[Employee, EmployeeRepository]):
     """Business logic for Employee management."""
 
-    def __init__(self, repo: EmployeeRepository, department_repo: DepartmentRepository | None = None) -> None:
+    def __init__(
+        self,
+        repo: EmployeeRepository,
+        department_repo: DepartmentRepository | None = None,
+        position_repo: PositionRepository | None = None,
+    ) -> None:
         super().__init__(repo, entity_name="Employee")
         self.department_repo = department_repo
+        self.position_repo = position_repo
 
     async def get_employee(self, employee_id: UUID) -> Employee:
         employee = await self.repo.get_active_by_id(employee_id)
@@ -62,6 +69,12 @@ class EmployeeService(BaseService[Employee, EmployeeRepository]):
                 raise NotFoundException("Department not found.")
 
         data = payload.model_dump()
+        if payload.position_id and self.position_repo is not None:
+            pos = await self.position_repo.get_active_by_id(payload.position_id)
+            if pos is None:
+                raise NotFoundException("Position not found.")
+            if not data.get("position"):
+                data["position"] = pos.name
         data["email"] = normalized_email
         data["employee_code"] = await self.repo.get_next_sequence_code()
         data["create_by"] = create_by
@@ -97,6 +110,17 @@ class EmployeeService(BaseService[Employee, EmployeeRepository]):
         ):
             if await self.department_repo.get_active_by_id(data["department_id"]) is None:
                 raise NotFoundException("Department not found.")
+
+        if (
+            "position_id" in data
+            and data["position_id"] is not None
+            and self.position_repo is not None
+        ):
+            pos = await self.position_repo.get_active_by_id(data["position_id"])
+            if pos is None:
+                raise NotFoundException("Position not found.")
+            if "position" not in data or data["position"] is None:
+                data["position"] = pos.name
 
         return await self.repo.update(employee, data)
 
