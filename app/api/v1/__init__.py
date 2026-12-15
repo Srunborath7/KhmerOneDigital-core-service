@@ -8,5 +8,6 @@ router.include_router(branch.router)
 router.include_router(department.router)
 router.include_router(position.router)
 router.include_router(employee.router)
+router.include_router(employee.employee_types_router)
 
 __all__ = ["router", "company", "department", "employee", "position"]

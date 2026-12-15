@@ -7,14 +7,25 @@ from app.core.database import get_db
 from app.core.enum import EmployeeStatus
 from app.core.response import ApiResponse, success_response
 from app.core.security import TokenPayload, get_current_token, require_permission
-from app.domain.employee.schema import EmployeeCreateRequest, EmployeeResponse, EmployeeUpdateRequest
+from app.domain.employee.schema import (
+    EmployeeCreateRequest,
+    EmployeeResponse,
+    EmployeeTypeCreateRequest,
+    EmployeeTypeResponse,
+    EmployeeTypeUpdateRequest,
+    EmployeeUpdateRequest,
+)
 from app.modules.organization import get_company_code
 from app.repositories.department_repository import DepartmentRepository
-from app.repositories.employee_repository import EmployeeRepository
+from app.repositories.employee_repository import (
+    EmployeeRepository,
+    EmployeeTypeRepository,
+)
 from app.repositories.position_repository import PositionRepository
-from app.services.employee_service import EmployeeService
+from app.services.employee_service import EmployeeService, EmployeeTypeService
 
 router = APIRouter(prefix="/employees", tags=["employees"])
+employee_types_router = APIRouter(prefix="/employee-types", tags=["employee-types"])
 
 
 def get_employee_service(db: AsyncSession = Depends(get_db)) -> EmployeeService:
@@ -22,7 +33,12 @@ def get_employee_service(db: AsyncSession = Depends(get_db)) -> EmployeeService:
         EmployeeRepository(db),
         DepartmentRepository(db),
         PositionRepository(db),
+        EmployeeTypeRepository(db),
     )
+
+
+def get_employee_type_service(db: AsyncSession = Depends(get_db)) -> EmployeeTypeService:
+    return EmployeeTypeService(EmployeeTypeRepository(db))
 
 
 @router.post("", response_model=ApiResponse[EmployeeResponse], status_code=status.HTTP_201_CREATED)
@@ -92,3 +108,81 @@ async def delete_employee(
     service: EmployeeService = Depends(get_employee_service),
 ) -> None:
     await service.delete_employee(employee_id)
+
+
+@employee_types_router.post(
+    "",
+    response_model=ApiResponse[EmployeeTypeResponse],
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_employee_type(
+    payload: EmployeeTypeCreateRequest,
+    token: TokenPayload = Depends(require_permission("employee_type.create")),
+    service: EmployeeTypeService = Depends(get_employee_type_service),
+) -> ApiResponse[EmployeeTypeResponse]:
+    employee_type = await service.create_employee_type(
+        payload,
+        create_by=token.sub,
+        company_code=token.company_code,
+    )
+    return success_response(data=employee_type, message="Employee type created successfully.")
+
+
+@employee_types_router.get(
+    "",
+    response_model=ApiResponse[list[EmployeeTypeResponse]],
+    dependencies=[Depends(require_permission("employee_type.read"))],
+)
+async def list_employee_types(
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=100, ge=1, le=500),
+    is_active: bool | None = Query(default=None),
+    company_code: str | None = Depends(get_company_code),
+    service: EmployeeTypeService = Depends(get_employee_type_service),
+) -> ApiResponse[list[EmployeeTypeResponse]]:
+    employee_types = await service.list_employee_types(
+        skip=skip,
+        limit=limit,
+        is_active=is_active,
+        company_code=company_code,
+    )
+    return success_response(data=employee_types, message="Employee types retrieved successfully.")
+
+
+@employee_types_router.get(
+    "/{employee_type_id}",
+    response_model=ApiResponse[EmployeeTypeResponse],
+    dependencies=[Depends(require_permission("employee_type.read"))],
+)
+async def get_employee_type(
+    employee_type_id: UUID,
+    service: EmployeeTypeService = Depends(get_employee_type_service),
+) -> ApiResponse[EmployeeTypeResponse]:
+    employee_type = await service.get_employee_type(employee_type_id)
+    return success_response(data=employee_type, message="Employee type retrieved successfully.")
+
+
+@employee_types_router.patch(
+    "/{employee_type_id}",
+    response_model=ApiResponse[EmployeeTypeResponse],
+    dependencies=[Depends(require_permission("employee_type.update"))],
+)
+async def update_employee_type(
+    employee_type_id: UUID,
+    payload: EmployeeTypeUpdateRequest,
+    service: EmployeeTypeService = Depends(get_employee_type_service),
+) -> ApiResponse[EmployeeTypeResponse]:
+    employee_type = await service.update_employee_type(employee_type_id, payload)
+    return success_response(data=employee_type, message="Employee type updated successfully.")
+
+
+@employee_types_router.delete(
+    "/{employee_type_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_permission("employee_type.delete"))],
+)
+async def delete_employee_type(
+    employee_type_id: UUID,
+    service: EmployeeTypeService = Depends(get_employee_type_service),
+) -> None:
+    await service.delete_employee_type(employee_type_id)

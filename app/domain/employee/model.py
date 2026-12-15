@@ -1,6 +1,6 @@
 import uuid
 
-from sqlalchemy import Boolean, Column, Date, DateTime, Enum, ForeignKey, Index, String, func, text
+from sqlalchemy import Boolean, Column, Date, DateTime, Enum, ForeignKey, Index, String, UniqueConstraint, func, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 
@@ -28,6 +28,7 @@ class Employee(Base):
 
     department_id = Column(UUID(as_uuid=True), ForeignKey("departments.id", ondelete="SET NULL"), nullable=True, index=True)
     position_id = Column(UUID(as_uuid=True), ForeignKey("positions.id", ondelete="SET NULL"), nullable=True, index=True)
+    employee_type_id = Column(UUID(as_uuid=True), ForeignKey("employees_type.id", ondelete="SET NULL"), nullable=True, index=True)
     position = Column(String(100), nullable=True)
     employment_type = Column(
         Enum(EmploymentType, name="employment_type", native_enum=False, length=32),
@@ -57,5 +58,34 @@ class Employee(Base):
 
     department_obj = relationship("Department", back_populates="employees", lazy="selectin")
     position_obj = relationship("Position", back_populates="employees", lazy="selectin")
+    employee_type_obj = relationship("EmployeeType", back_populates="employees", lazy="selectin")
 
     __table_args__ = (Index("ix_employees_status_active", "status", "is_active"),)
+
+
+class EmployeeType(Base):
+    """Core employee type record."""
+
+    __tablename__ = "employees_type"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, server_default=text("gen_random_uuid()"))
+    name = Column(String(50), nullable=False, index=True)
+    description = Column(String(255), nullable=True)
+    is_active = Column(Boolean, default=True, server_default=text("true"), nullable=False)
+    create_by = Column(UUID(as_uuid=True), nullable=True, index=True)
+    company_code = Column(String(64), nullable=True, index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+    deleted_at = Column(DateTime(timezone=True), nullable=True)
+
+    employees = relationship("Employee", back_populates="employee_type_obj")
+
+    __table_args__ = (
+        UniqueConstraint("company_code", "name", name="uq_employees_type_company_name"),
+    )
+
