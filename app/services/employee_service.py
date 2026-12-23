@@ -7,6 +7,7 @@ from app.domain.employee.schema import EmployeeCreateRequest, EmployeeUpdateRequ
 from app.repositories.department_repository import DepartmentRepository
 from app.repositories.employee_repository import EmployeeRepository
 from app.repositories.position_repository import PositionRepository
+from app.repositories.setting_repository import EmployeeTypeRepository
 from app.services.base.base_service import BaseService
 
 
@@ -18,10 +19,12 @@ class EmployeeService(BaseService[Employee, EmployeeRepository]):
         repo: EmployeeRepository,
         department_repo: DepartmentRepository | None = None,
         position_repo: PositionRepository | None = None,
+        employee_type_repo: EmployeeTypeRepository | None = None,
     ) -> None:
         super().__init__(repo, entity_name="Employee")
         self.department_repo = department_repo
         self.position_repo = position_repo
+        self.employee_type_repo = employee_type_repo
 
     async def get_employee(self, employee_id: UUID) -> Employee:
         employee = await self.repo.get_active_by_id(employee_id)
@@ -67,6 +70,9 @@ class EmployeeService(BaseService[Employee, EmployeeRepository]):
         if payload.department_id and self.department_repo is not None:
             if await self.department_repo.get_active_by_id(payload.department_id) is None:
                 raise NotFoundException("Department not found.")
+        if payload.employee_type_id and self.employee_type_repo is not None:
+            if await self.employee_type_repo.get_active_by_id(payload.employee_type_id) is None:
+                raise NotFoundException("Employee type not found.")
 
         data = payload.model_dump()
         if payload.position_id and self.position_repo is not None:
@@ -121,6 +127,14 @@ class EmployeeService(BaseService[Employee, EmployeeRepository]):
                 raise NotFoundException("Position not found.")
             if "position" not in data or data["position"] is None:
                 data["position"] = pos.name
+
+        if (
+            "employee_type_id" in data
+            and data["employee_type_id"] is not None
+            and self.employee_type_repo is not None
+        ):
+            if await self.employee_type_repo.get_active_by_id(data["employee_type_id"]) is None:
+                raise NotFoundException("Employee type not found.")
 
         return await self.repo.update(employee, data)
 

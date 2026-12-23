@@ -28,6 +28,7 @@ class Employee(Base):
 
     department_id = Column(UUID(as_uuid=True), ForeignKey("departments.id", ondelete="SET NULL"), nullable=True, index=True)
     position_id = Column(UUID(as_uuid=True), ForeignKey("positions.id", ondelete="SET NULL"), nullable=True, index=True)
+    employee_type_id = Column(UUID(as_uuid=True), ForeignKey("employee_types.id", ondelete="SET NULL"), nullable=True, index=True)
     position = Column(String(100), nullable=True)
     employment_type = Column(
         Enum(EmploymentType, name="employment_type", native_enum=False, length=32),
@@ -57,5 +58,6 @@ class Employee(Base):
 
     department_obj = relationship("Department", back_populates="employees", lazy="selectin")
     position_obj = relationship("Position", back_populates="employees", lazy="selectin")
+    employee_type = relationship("EmployeeType", lazy="selectin")
 
     __table_args__ = (Index("ix_employees_status_active", "status", "is_active"),)

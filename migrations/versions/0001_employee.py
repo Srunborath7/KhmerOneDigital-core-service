@@ -36,6 +36,7 @@ def upgrade() -> None:
         sa.Column("date_of_birth", sa.Date(), nullable=True),
         sa.Column("hire_date", sa.Date(), nullable=False),
         sa.Column("position_id", postgresql.UUID(as_uuid=True), nullable=True),
+        sa.Column("employee_type_id", postgresql.UUID(as_uuid=True), nullable=True),
         sa.Column("position", sa.String(length=100), nullable=True),
         sa.Column("employment_type", sa.String(length=32), server_default=sa.text("'full_time'"), nullable=False),
         sa.Column("status", sa.String(length=32), server_default=sa.text("'active'"), nullable=False),
@@ -55,11 +56,13 @@ def upgrade() -> None:
     op.create_index("ix_employees_employee_code", "employees", ["employee_code"], unique=True)
     op.create_index("ix_employees_phone_number", "employees", ["phone_number"], unique=True)
     op.create_index("ix_employees_position_id", "employees", ["position_id"], unique=False)
+    op.create_index("ix_employees_employee_type_id", "employees", ["employee_type_id"], unique=False)
     op.create_index("ix_employees_status_active", "employees", ["status", "is_active"], unique=False)
 
 
 def downgrade() -> None:
     op.drop_index("ix_employees_status_active", table_name="employees")
+    op.drop_index("ix_employees_employee_type_id", table_name="employees")
     op.drop_index("ix_employees_position_id", table_name="employees")
     op.drop_index("ix_employees_phone_number", table_name="employees")
     op.drop_index("ix_employees_employee_code", table_name="employees")
