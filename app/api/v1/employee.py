@@ -12,6 +12,7 @@ from app.modules.organization import get_company_code
 from app.repositories.department_repository import DepartmentRepository
 from app.repositories.employee_repository import EmployeeRepository
 from app.repositories.position_repository import PositionRepository
+from app.repositories.setting_repository import EmployeeTypeRepository
 from app.services.employee_service import EmployeeService
 
 router = APIRouter(prefix="/employees", tags=["employees"])
@@ -22,6 +23,7 @@ def get_employee_service(db: AsyncSession = Depends(get_db)) -> EmployeeService:
         EmployeeRepository(db),
         DepartmentRepository(db),
         PositionRepository(db),
+        EmployeeTypeRepository(db),
     )
 
 

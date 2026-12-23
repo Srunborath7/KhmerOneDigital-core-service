@@ -4,6 +4,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.core.enum import EmployeeStatus, EmploymentType, Gender
+from app.domain.setting.schema import EmployeeTypeSummary
 
 
 class EmployeeCreateRequest(BaseModel):
@@ -19,6 +20,7 @@ class EmployeeCreateRequest(BaseModel):
     hire_date: date
     department_id: UUID | None = None
     position_id: UUID | None = None
+    employee_type_id: UUID | None = None
     employment_type: EmploymentType = EmploymentType.FULL_TIME
     status: EmployeeStatus = EmployeeStatus.ACTIVE
     address: str | None = Field(default=None, max_length=255)
@@ -37,6 +39,7 @@ class EmployeeUpdateRequest(BaseModel):
     hire_date: date | None = None
     department_id: UUID | None = None
     position_id: UUID | None = None
+    employee_type_id: UUID | None = None
     employment_type: EmploymentType | None = None
     status: EmployeeStatus | None = None
     address: str | None = Field(default=None, max_length=255)
@@ -60,6 +63,8 @@ class EmployeeResponse(BaseModel):
     hire_date: date
     department_id: UUID | None
     position_id: UUID | None = None
+    employee_type_id: UUID | None = None
+    employee_type: EmployeeTypeSummary | None = None
     position: str | None
     employment_type: EmploymentType
     status: EmployeeStatus
