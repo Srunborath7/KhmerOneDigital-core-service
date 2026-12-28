@@ -129,3 +129,52 @@ class EmployeeTypeResponse(BaseModel):
     company_code: str | None = None
     created_at: datetime
     updated_at: datetime
+
+
+class SystemSettingUpsertRequest(BaseModel):
+    """Payload for creating or updating system & branding settings."""
+
+    system_name: str = Field(default="KhmerOneDigital", min_length=1, max_length=150)
+    support_email: str | None = Field(default="support@khmeronedigital.com", max_length=191)
+    support_phone: str | None = Field(default="012 345 678", max_length=50)
+    time_zone: str = Field(default="Asia/Phnom_Penh", max_length=64)
+    date_format: str = Field(default="DD/MM/YYYY", max_length=32)
+    time_format: str = Field(default="24h", max_length=16)
+    number_format: str = Field(default="1,234.56", max_length=32)
+    currency: str = Field(default="USD", max_length=16)
+    week_starts_on: str = Field(default="monday", max_length=16)
+
+    logo_url: str | None = Field(default=None, max_length=500)
+    favicon_url: str | None = Field(default="/favicon.ico", max_length=500)
+    sign_in_bg_url: str | None = Field(default=None, max_length=500)
+    primary_color: str = Field(
+        default="#2563EB",
+        pattern=r"^#[0-9A-Fa-f]{6}$",
+        max_length=16,
+    )
+    email_footer: str | None = Field(default=None, max_length=500)
+
+
+class SystemSettingResponse(BaseModel):
+    """Public representation of system & branding settings."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID | None = None
+    company_code: str | None = None
+    system_name: str = "KhmerOneDigital"
+    support_email: str | None = "support@khmeronedigital.com"
+    support_phone: str | None = "012 345 678"
+    time_zone: str = "Asia/Phnom_Penh"
+    date_format: str = "DD/MM/YYYY"
+    time_format: str = "24h"
+    number_format: str = "1,234.56"
+    currency: str = "USD"
+    week_starts_on: str = "monday"
+    logo_url: str | None = None
+    favicon_url: str | None = "/favicon.ico"
+    sign_in_bg_url: str | None = None
+    primary_color: str = "#2563EB"
+    email_footer: str | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None

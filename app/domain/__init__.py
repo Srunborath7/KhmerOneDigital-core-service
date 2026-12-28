@@ -4,7 +4,12 @@ from app.domain.department.model import Department
 from app.domain.employee.model import Employee
 from app.domain.position.model import Position
 from app.domain.resign.model import Resign
-from app.domain.setting.model import EmployeeType, ResignStatus, ResignType
+from app.domain.setting.model import (
+    EmployeeType,
+    ResignStatus,
+    ResignType,
+    SystemSetting,
+)
 from app.domain.supplier.model import Supplier, SupplierType
 from app.domain.warehouse.model import Warehouse
 
@@ -20,5 +25,6 @@ __all__ = [
     "ResignType",
     "Supplier",
     "SupplierType",
+    "SystemSetting",
     "Warehouse",
 ]
