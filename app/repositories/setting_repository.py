@@ -4,7 +4,12 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.domain.setting.model import EmployeeType, ResignStatus, ResignType
+from app.domain.setting.model import (
+    EmployeeType,
+    ResignStatus,
+    ResignType,
+    SystemSetting,
+)
 from app.repositories.base.base_repository import BaseRepository
 
 
@@ -150,3 +155,43 @@ class EmployeeTypeRepository(BaseRepository[EmployeeType]):
         employee_type.deleted_at = datetime.now(timezone.utc)
         employee_type.is_active = False
         await self.db.commit()
+
+
+class SystemSettingRepository(BaseRepository[SystemSetting]):
+    """Repository for SystemSetting persistence."""
+
+    def __init__(self, db: AsyncSession) -> None:
+        super().__init__(SystemSetting, db)
+
+    async def get_by_company_code(
+        self, company_code: str | None
+    ) -> SystemSetting | None:
+        if company_code is not None:
+            stmt = select(SystemSetting).where(
+                SystemSetting.company_code == company_code
+            )
+            result = await self.db.execute(stmt)
+            found = result.scalar_one_or_none()
+            if found is not None:
+                return found
+        stmt = select(SystemSetting).where(SystemSetting.company_code.is_(None))
+        result = await self.db.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def get_exact_by_company_code(
+        self, company_code: str | None
+    ) -> SystemSetting | None:
+        if company_code is None:
+            stmt = select(SystemSetting).where(SystemSetting.company_code.is_(None))
+        else:
+            stmt = select(SystemSetting).where(
+                SystemSetting.company_code == company_code
+            )
+        result = await self.db.execute(stmt)
+        return result.scalar_one_or_none()
+
+    async def delete_by_company_code(self, company_code: str | None) -> None:
+        existing = await self.get_exact_by_company_code(company_code)
+        if existing is not None:
+            await self.db.delete(existing)
+            await self.db.commit()

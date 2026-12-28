@@ -16,20 +16,30 @@ from app.domain.setting.schema import (
     ResignTypeCreateRequest,
     ResignTypeResponse,
     ResignTypeUpdateRequest,
+    SystemSettingResponse,
+    SystemSettingUpsertRequest,
 )
 from app.modules.organization import get_company_code
 from app.repositories.setting_repository import (
     EmployeeTypeRepository,
     ResignStatusRepository,
     ResignTypeRepository,
+    SystemSettingRepository,
 )
 from app.services.setting_service import (
     EmployeeTypeService,
     ResignStatusService,
     ResignTypeService,
+    SystemSettingService,
 )
 
 router = APIRouter(prefix="/settings", tags=["settings"])
+
+
+def get_system_setting_service(
+    db: AsyncSession = Depends(get_db),
+) -> SystemSettingService:
+    return SystemSettingService(SystemSettingRepository(db))
 
 
 def get_resign_type_service(
@@ -228,3 +238,60 @@ async def delete_employee_type(
     service: EmployeeTypeService = Depends(get_employee_type_service),
 ) -> None:
     await service.delete_employee_type(type_id)
+
+
+# ── System & Branding Settings ─────────────────────────────────────────────────
+
+
+@router.get(
+    "/system",
+    response_model=ApiResponse[SystemSettingResponse],
+)
+async def get_system_setting(
+    company_code: str | None = Depends(get_company_code),
+    service: SystemSettingService = Depends(get_system_setting_service),
+) -> ApiResponse[SystemSettingResponse]:
+    item = await service.get_system_setting(company_code=company_code)
+    return success_response(
+        data=item,
+        message="System settings retrieved successfully.",
+    )
+
+
+@router.put(
+    "/system",
+    response_model=ApiResponse[SystemSettingResponse],
+)
+async def upsert_system_setting(
+    payload: SystemSettingUpsertRequest,
+    token: TokenPayload = Depends(require_permission("setting.update")),
+    company_code: str | None = Depends(get_company_code),
+    service: SystemSettingService = Depends(get_system_setting_service),
+) -> ApiResponse[SystemSettingResponse]:
+    item = await service.upsert_system_setting(
+        payload,
+        create_by=token.sub,
+        company_code=company_code or token.company_code,
+    )
+    return success_response(
+        data=item,
+        message="System settings saved successfully.",
+    )
+
+
+@router.post(
+    "/system/reset",
+    response_model=ApiResponse[SystemSettingResponse],
+)
+async def reset_system_setting(
+    token: TokenPayload = Depends(require_permission("setting.update")),
+    company_code: str | None = Depends(get_company_code),
+    service: SystemSettingService = Depends(get_system_setting_service),
+) -> ApiResponse[SystemSettingResponse]:
+    item = await service.reset_system_setting(
+        company_code=company_code or token.company_code,
+    )
+    return success_response(
+        data=item,
+        message="System settings reset to default.",
+    )

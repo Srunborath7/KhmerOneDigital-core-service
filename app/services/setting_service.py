@@ -1,7 +1,12 @@
 from uuid import UUID
 
 from app.core.exception import ConflictException, NotFoundException
-from app.domain.setting.model import EmployeeType, ResignStatus, ResignType
+from app.domain.setting.model import (
+    EmployeeType,
+    ResignStatus,
+    ResignType,
+    SystemSetting,
+)
 from app.domain.setting.schema import (
     EmployeeTypeCreateRequest,
     EmployeeTypeUpdateRequest,
@@ -9,11 +14,14 @@ from app.domain.setting.schema import (
     ResignStatusUpdateRequest,
     ResignTypeCreateRequest,
     ResignTypeUpdateRequest,
+    SystemSettingResponse,
+    SystemSettingUpsertRequest,
 )
 from app.repositories.setting_repository import (
     EmployeeTypeRepository,
     ResignStatusRepository,
     ResignTypeRepository,
+    SystemSettingRepository,
 )
 from app.services.base.base_service import BaseService
 
@@ -214,3 +222,52 @@ class EmployeeTypeService(BaseService[EmployeeType, EmployeeTypeRepository]):
     async def delete_employee_type(self, type_id: UUID) -> None:
         item = await self.get_employee_type(type_id)
         await self.repo.soft_delete(item)
+
+
+class SystemSettingService(BaseService[SystemSetting, SystemSettingRepository]):
+    """Business logic for per-tenant general and branding settings."""
+
+    def __init__(self, repo: SystemSettingRepository) -> None:
+        super().__init__(repo, entity_name="SystemSetting")
+
+    async def get_system_setting(
+        self, company_code: str | None = None
+    ) -> SystemSetting | SystemSettingResponse:
+        existing = await self.repo.get_by_company_code(company_code)
+        if existing is not None:
+            return existing
+        return SystemSettingResponse(company_code=company_code)
+
+    async def upsert_system_setting(
+        self,
+        payload: SystemSettingUpsertRequest,
+        create_by: UUID,
+        company_code: str | None = None,
+    ) -> SystemSetting:
+        data = payload.model_dump()
+        data["system_name"] = data["system_name"].strip()
+        data["primary_color"] = data["primary_color"].upper()
+        for key in (
+            "support_email",
+            "support_phone",
+            "logo_url",
+            "favicon_url",
+            "sign_in_bg_url",
+            "email_footer",
+        ):
+            if data.get(key) is not None:
+                data[key] = data[key].strip() or None
+
+        existing = await self.repo.get_exact_by_company_code(company_code)
+        if existing is not None:
+            return await self.repo.update(existing, data)
+
+        data["company_code"] = company_code
+        data["create_by"] = create_by
+        return await self.repo.create(SystemSetting(**data))
+
+    async def reset_system_setting(
+        self, company_code: str | None = None
+    ) -> SystemSettingResponse:
+        await self.repo.delete_by_company_code(company_code)
+        return SystemSettingResponse(company_code=company_code)
